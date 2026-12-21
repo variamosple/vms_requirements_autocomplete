@@ -21,5 +21,14 @@ RUN npm ci --ignore-scripts
 # Bundle app source
 COPY . .
 
+# Express answers an error (a malformed JSON body, for example) without its
+# message and stack only in production; the environment file of the server
+# does not set NODE_ENV. After npm ci, which it does not change here.
+ENV NODE_ENV=production
+
+# The service writes nothing on the disk: it runs as the unprivileged user
+# of the image, and the code stays owned by root, read only for it.
+USER node
+
 EXPOSE 8080
 CMD [ "node", "index.js" ]
